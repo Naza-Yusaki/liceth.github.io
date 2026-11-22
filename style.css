@@ -1,0 +1,156 @@
+/* ===== VARIABLES: colores y tamaños reutilizables ===== */
+:root {
+  --amarillo: #f5b50a;                       /* color de acento */
+  --blanco: #f4f6f8;                         /* blanco suave para textos */
+  --arriba: env(safe-area-inset-top, 0px);   /* espacio del "notch" superior del móvil */
+  --abajo: env(safe-area-inset-bottom, 0px); /* espacio de la barra inferior del iPhone */
+  --tarjeta-ancho: 124px;                    /* ancho de cada tarjeta */
+  --tarjeta-alto: 164px;                     /* alto de cada tarjeta */
+}
+
+/* ===== REINICIO ===== */
+* { margin: 0; padding: 0; box-sizing: border-box; -webkit-tap-highlight-color: transparent; } /* quita márgenes y el destello gris al tocar */
+
+html, body { height: 100%; overscroll-behavior: none; } /* evita el "rebote" y recargar al deslizar */
+body {
+  font-family: "Inter", sans-serif;
+  color: var(--blanco);
+  background: #000;
+  overflow: hidden;                 /* es una portada de una sola pantalla */
+  touch-action: pan-y;              /* el dedo solo hace scroll vertical; el horizontal lo manejamos nosotros */
+  -webkit-user-select: none; user-select: none; /* evita seleccionar texto al deslizar */
+}
+
+/* ===== FONDO ===== */
+.fondo {
+  position: fixed; inset: 0;
+  background-size: cover; background-position: center;
+  transition: opacity .5s ease, transform 1s ease;  /* animación suave al cambiar */
+  z-index: 0;
+}
+.fondo.cambiando { opacity: 0; transform: scale(1.06); } /* efecto de fundido que activa el JS */
+
+/* ===== SOMBRA: más fuerte abajo, donde está el texto ===== */
+.sombra {
+  position: fixed; inset: 0; z-index: 1;
+  background:
+    linear-gradient(180deg, rgba(0,0,0,.55) 0%, rgba(0,0,0,0) 22%),   /* oscurece arriba para el logo */
+    linear-gradient(0deg, rgba(0,0,0,.92) 0%, rgba(0,0,0,.6) 45%, rgba(0,0,0,0) 75%); /* oscurece abajo para el texto */
+}
+
+/* ===== BARRA SUPERIOR ===== */
+.barra {
+  position: fixed; top: 0; left: 0; right: 0; z-index: 30;
+  display: flex; justify-content: space-between; align-items: center;
+  padding: calc(10px + var(--arriba)) 14px 10px 18px;   /* respeta el notch */
+  border-top: 3px solid var(--amarillo);                /* línea amarilla del diseño original */
+}
+.logo {
+  display: flex; align-items: center; gap: 8px;
+  color: var(--blanco); text-decoration: none;
+  font-size: 13px; font-weight: 600; letter-spacing: .08em;
+}
+.botones { display: flex; gap: 4px; }
+.icono {
+  width: 44px; height: 44px;           /* 44px es el tamaño mínimo cómodo para el dedo */
+  display: grid; place-items: center;
+  background: none; border: 0; color: var(--blanco); cursor: pointer;
+}
+.icono.silenciado { opacity: .5; }               /* sonido apagado: se atenúa */
+.icono.silenciado #ondas { display: none; }      /* y se quitan las ondas del ícono */
+
+/* ===== MENÚ DE PANTALLA COMPLETA ===== */
+.panel {
+  position: fixed; inset: 0; z-index: 20;
+  display: flex; flex-direction: column; justify-content: center; gap: 6px;
+  padding: 0 32px;
+  background: rgba(0,0,0,.92);
+  opacity: 0; pointer-events: none;              /* oculto e intocable por defecto */
+  transition: opacity .3s ease;
+}
+.panel.abierto { opacity: 1; pointer-events: auto; } /* el JS agrega "abierto" para mostrarlo */
+.panel a {
+  font-family: "Oswald", sans-serif; font-size: 34px; text-transform: uppercase;
+  color: var(--blanco); text-decoration: none; padding: 10px 0;
+  border-bottom: 1px solid rgba(255,255,255,.15);
+}
+.panel a:active { color: var(--amarillo); }      /* cambia de color al tocar */
+
+/* ===== PORTADA: columna vertical pegada al fondo de la pantalla ===== */
+.hero {
+  position: relative; z-index: 5;
+  height: 100vh; height: 100dvh;                 /* dvh = altura real visible, descontando la barra del navegador móvil */
+  display: flex; flex-direction: column; justify-content: flex-end; /* todo se apila desde abajo */
+  padding: calc(70px + var(--arriba)) 0 calc(18px + var(--abajo)) 0;
+}
+
+/* ===== TEXTO ===== */
+.texto { padding: 0 20px; }
+.raya { display: block; width: 26px; height: 3px; background: var(--blanco); margin-bottom: 12px; }
+.lugar { font-size: 14px; opacity: .9; margin-bottom: 8px; }
+.titulo {
+  font-family: "Oswald", sans-serif;
+  font-size: clamp(36px, 12vw, 54px);            /* se adapta al ancho del móvil */
+  line-height: 1.1; text-transform: uppercase; font-weight: 600;
+  margin-bottom: 12px;
+}
+.descripcion {
+  font-size: 13px; line-height: 1.5; margin-bottom: 18px;
+  display: -webkit-box; -webkit-line-clamp: 4; -webkit-box-orient: vertical; overflow: hidden; /* máximo 4 líneas, así nunca empuja el diseño */
+}
+.acciones { display: flex; align-items: center; gap: 12px; }
+.marcador { width: 40px; height: 40px; border-radius: 50%; border: 0; background: var(--amarillo); }
+.boton {
+  color: var(--blanco); text-decoration: none; font-size: 11px; letter-spacing: .06em;
+  padding: 13px 22px; border: 1px solid rgba(255,255,255,.65); border-radius: 999px;
+}
+.boton:active { background: rgba(255,255,255,.2); }
+
+/* ===== CARRUSEL: fila que se desliza con el dedo ===== */
+.carrusel {
+  display: flex; gap: 12px;
+  margin-top: 22px; padding: 0 20px;             /* el padding deja ver la primera tarjeta alineada con el texto */
+  overflow-x: auto;                              /* permite deslizar horizontalmente */
+  scroll-snap-type: x mandatory;                 /* cada tarjeta "encaja" al soltar */
+  scroll-padding-left: 20px;
+  -webkit-overflow-scrolling: touch;             /* desplazamiento fluido en iOS */
+  scrollbar-width: none;                         /* oculta la barra en Firefox */
+  touch-action: pan-x;                           /* aquí el dedo mueve solo en horizontal */
+}
+.carrusel::-webkit-scrollbar { display: none; }  /* oculta la barra en Chrome/Safari */
+.tarjeta {
+  position: relative; flex: 0 0 var(--tarjeta-ancho); height: var(--tarjeta-alto);
+  scroll-snap-align: start;
+  border-radius: 8px; overflow: hidden;
+  background-size: cover; background-position: center;
+}
+.tarjeta::after { content: ""; position: absolute; inset: 0; background: linear-gradient(0deg, rgba(0,0,0,.8), transparent 60%); }
+.tarjeta:active { transform: scale(.97); }       /* pequeña respuesta al tocar */
+.tarjeta .info { position: absolute; left: 10px; right: 8px; bottom: 12px; z-index: 2; }
+.tarjeta .info i { display: block; width: 20px; height: 3px; background: var(--blanco); margin-bottom: 7px; }
+.tarjeta .info small { display: block; font-size: 10px; opacity: .85; margin-bottom: 3px; }
+.tarjeta .info b { font-family: "Oswald", sans-serif; font-size: 15px; line-height: 1.2; text-transform: uppercase; font-weight: 500; }
+
+/* ===== CONTROLES ===== */
+.control { display: flex; align-items: center; gap: 12px; padding: 16px 20px 0; }
+.flecha {
+  width: 44px; height: 44px; border-radius: 50%;
+  background: rgba(255,255,255,.12); border: 1px solid rgba(255,255,255,.4);
+  color: var(--blanco); font-size: 24px; line-height: 1;
+}
+.flecha:active { background: var(--amarillo); color: #000; }
+.progreso { flex: 1; height: 3px; background: rgba(255,255,255,.3); }
+.progreso span { display: block; height: 100%; width: 0; background: var(--amarillo); transition: width .5s ease; }
+.contador { font-family: "Oswald", sans-serif; font-size: 26px; min-width: 24px; text-align: right; }
+
+/* ===== PANTALLAS MUY BAJAS (móviles pequeños o horizontales): compacta ===== */
+@media (max-height: 640px) {
+  .descripcion { -webkit-line-clamp: 2; }        /* menos texto */
+  :root { --tarjeta-alto: 120px; --tarjeta-ancho: 100px; } /* tarjetas más pequeñas */
+  .hero { padding-top: calc(60px + var(--arriba)); }
+}
+
+/* ===== RESPETA A QUIEN DESACTIVA LAS ANIMACIONES EN SU MÓVIL ===== */
+@media (prefers-reduced-motion: reduce) {
+  * { transition: none !important; }
+}
